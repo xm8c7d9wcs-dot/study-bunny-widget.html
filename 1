@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Study Bunny Widget</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #fdf6ec;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .widget {
+        width: 300px;
+        background: #fff;
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+
+    .bunny {
+        font-size: 60px;
+        animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+        0%,100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .timer {
+        font-size: 36px;
+        margin: 15px 0;
+    }
+
+    .coins {
+        font-size: 18px;
+        margin-bottom: 10px;
+    }
+
+    button {
+        padding: 8px 12px;
+        margin: 5px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .start { background: #90ee90; }
+    .reset { background: #ff7f7f; }
+    .mode { background: #add8e6; }
+</style>
+</head>
+<body>
+
+<div class="widget">
+    <div class="bunny">🐰</div>
+    <div class="coins">Coins: <span id="coinCount">0</span> 🪙</div>
+    <div class="timer" id="timer">25:00</div>
+
+    <button class="start" onclick="toggleTimer()">Start</button>
+    <button class="reset" onclick="resetTimer()">Reset</button>
+    <button class="mode" onclick="switchMode()">Switch Mode</button>
+</div>
+
+<script>
+let focusTime = 25 * 60;
+let breakTime = 5 * 60;
+let timeLeft = focusTime;
+let isRunning = false;
+let isFocus = true;
+let timerInterval;
+
+let coins = localStorage.getItem("studyCoins") || 0;
+document.getElementById("coinCount").textContent = coins;
+
+function updateDisplay() {
+    let minutes = Math.floor(timeLeft / 60);
+    let seconds = timeLeft % 60;
+    document.getElementById("timer").textContent =
+        `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+}
+
+function toggleTimer() {
+    if (isRunning) {
+        clearInterval(timerInterval);
+        isRunning = false;
+        return;
+    }
+
+    isRunning = true;
+    timerInterval = setInterval(() => {
+        timeLeft--;
+        updateDisplay();
+
+        if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            isRunning = false;
+
+            if (isFocus) {
+                coins++;
+                localStorage.setItem("studyCoins", coins);
+                document.getElementById("coinCount").textContent = coins;
+                alert("Focus session complete! You earned 1 coin 🪙");
+            } else {
+                alert("Break over! Back to studying 🐰");
+            }
+
+            switchMode();
+        }
+    }, 1000);
+}
+
+function resetTimer() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    timeLeft = isFocus ? focusTime : breakTime;
+    updateDisplay();
+}
+
+function switchMode() {
+    isFocus = !isFocus;
+    timeLeft = isFocus ? focusTime : breakTime;
+    updateDisplay();
+}
+
+updateDisplay();
+</script>
+
+</body>
+</html>
